@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jackpot</title>
+<meta name="claude:search" content="An interactive version of the visual poem Jackpot, a five-by-five square of capital letters and sevens. The reader runs the poem out as one strand of text, watches it fold at walls into the square and then wind into a hollow cube of type, twists the cube's layers like a Rubik's cube or pulls a lever that spins them like slot-machine reels, and unwinds it all back to the printed page. Garamond capitals in ink on paper, light or dark, with one red accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Jackpot. The printed page is the stage: one family (Garamond) at four sizes, ink on paper, and a single red kept for the lever and for the title when all six faces read. Layout: poem centred, title hung off its top-left as in print, controls along the foot. */
+:root{--paper:#fdfdfb;--ink:#121211;--muted:#77756e;--rule:#cdcbc3;--red:#cf1b22;--ghost:.15;--serif:"EB Garamond",Garamond,"Adobe Garamond Pro","Garamond Premier Pro","Cormorant Garamond","Crimson Text","Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",Times,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f0f0e;--ink:#eeebe3;--muted:#96938b;--rule:#3d3c38;--red:#ff5148;--ghost:.2;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f0f0e;--ink:#eeebe3;--muted:#96938b;--rule:#3d3c38;--red:#ff5148;--ghost:.2;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 1.125rem/1.35 var(--serif);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet">
+
+<style>
+.sheet{position:relative;height:100%;overflow:hidden;container-type:size;touch-action:none;-webkit-user-select:none;user-select:none}
+.page,.foot{--cell:min(15.5vw,11.2vh,108px);--half:50vw}
+@supports (width:1cqw){.page,.foot{--cell:min(15.5cqw,11.2cqh,108px);--half:50cqw}}
+.page{position:absolute;left:calc(50% - 2.5 * var(--cell));top:calc(45% - 2.5 * var(--cell));width:calc(5 * var(--cell));height:calc(5 * var(--cell))}
+.title{position:absolute;z-index:3;margin:0;pointer-events:none;left:max(-.76 * var(--cell), 16px - var(--half) + 2.5 * var(--cell));bottom:calc(100% + .6 * var(--cell));font-size:clamp(.95rem,.175 * var(--cell),1.2rem);font-weight:700;line-height:1;transition:color 1.1s ease}
+.title.won{color:var(--red)}
+#poem{display:block;width:100%;height:100%;overflow:visible}
+#poem .wall{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+#poem text{font:400 70px var(--serif);font-variant-numeric:lining-nums;font-kerning:none;text-rendering:geometricPrecision;text-anchor:middle;fill:var(--ink)}
+.hit{position:absolute;inset:0;z-index:2}
+</style>
+<div class="page">
+  <h1 class="title" id="title">Jackpot</h1>
+  <svg id="poem" viewBox="-250 -250 500 500" role="img" aria-label="S O L O S. O 7 O 7 O. L O G O S. O 7 O 7 O. S O S O S.">
+    <text transform="translate(-200 -200)" y="22.75">S</text><text transform="translate(-100 -200)" y="22.75">O</text><text transform="translate(0 -200)" y="22.75">L</text><text transform="translate(100 -200)" y="22.75">O</text><text transform="translate(200 -200)" y="22.75">S</text>
+    <text transform="translate(-200 -100)" y="22.75">O</text><text transform="translate(-100 -100)" y="22.75">7</text><text transform="translate(0 -100)" y="22.75">O</text><text transform="translate(100 -100)" y="22.75">7</text><text transform="translate(200 -100)" y="22.75">O</text>
+    <text transform="translate(-200 0)" y="22.75">L</text><text transform="translate(-100 0)" y="22.75">O</text><text transform="translate(0 0)" y="22.75">G</text><text transform="translate(100 0)" y="22.75">O</text><text transform="translate(200 0)" y="22.75">S</text>
+    <text transform="translate(-200 100)" y="22.75">O</text><text transform="translate(-100 100)" y="22.75">7</text><text transform="translate(0 100)" y="22.75">O</text><text transform="translate(100 100)" y="22.75">7</text><text transform="translate(200 100)" y="22.75">O</text>
+    <text transform="translate(-200 200)" y="22.75">S</text><text transform="translate(-100 200)" y="22.75">O</text><text transform="translate(0 200)" y="22.75">S</text><text transform="translate(100 200)" y="22.75">O</text><text transform="translate(200 200)" y="22.75">S</text>
+  </svg>
+</div>
+<div class="hit" id="hit"></div>
+
+<style>
+.lever{position:absolute;z-index:4;left:0;top:0;width:48px;height:168px;display:none;touch-action:none}
+.lever.small{width:36px;height:126px}
+.game .lever{display:block}
+.lever svg{display:block;width:100%;height:100%;overflow:visible}
+.lever .track{fill:none;stroke:var(--rule);stroke-width:1}
+.lever .arm{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.lever .pivot{fill:var(--ink)}
+.lever .knob{fill:var(--red);transition:opacity .25s}
+.lever[aria-disabled="true"]{cursor:default}
+.lever[aria-disabled="true"] .knob{opacity:.4}
+</style>
+<button class="lever" id="lever" type="button" aria-label="Pull the lever: five layers spin at random, like reels">
+  <svg viewBox="0 0 48 168" aria-hidden="true"><rect class="track" x="20.5" y="14.5" width="7" height="139" rx="3.5"/><line class="arm" id="arm" x1="24" y1="84" x2="24" y2="26"/><circle class="pivot" cx="24" cy="84" r="3.6"/><circle class="knob" id="knob" cx="24" cy="26" r="11"/></svg>
+</button>
+
+<style>
+.foot{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:0 clamp(16px,5vw,56px) clamp(14px,3.4vh,30px);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px 24px;pointer-events:none}
+.foot>.act{pointer-events:auto}
+.act{justify-self:start;white-space:nowrap;font-size:1.2rem;line-height:1.2;min-height:36px;padding:6px 0 5px;border-bottom:1px solid currentColor;transition:color .2s}
+@media (hover:hover){.act:hover{color:var(--red)}}
+.hint{justify-self:center;margin:0;max-width:36ch;text-align:center;text-wrap:balance;font-style:italic;font-size:1rem;line-height:1.3;color:var(--muted);opacity:0;transition:opacity .7s;pointer-events:none}
+.game .hint{opacity:1}
+.stages{justify-self:end;pointer-events:none;display:flex;gap:.95em;margin:0;padding:0 0 6px;list-style:none;font-size:.95rem;line-height:1.2;font-variant-caps:all-small-caps;letter-spacing:.11em;color:var(--muted)}
+.stages li{transition:color .4s}
+.stages [aria-current]{color:var(--ink)}
+@container (max-width:920px){.foot{grid-template-columns:1fr auto;gap:8px 16px}.hint{grid-column:1 / -1;justify-self:start;text-align:left;max-width:none;font-size:.95rem}.stages{font-size:.85rem;gap:.7em;letter-spacing:.08em}}
+.still-note{display:none;position:absolute;left:0;right:0;bottom:clamp(14px,3.4vh,30px);margin:0;padding:0 20px;text-align:center;font-style:italic;font-size:1rem;color:var(--muted)}
+html:not(.js) .foot,html.still .foot,html.still .lever{display:none}
+html.still .still-note{display:block}
+</style>
+<footer class="foot" id="foot">
+  <button class="act" id="act" type="button">Run the strand out</button>
+  <p class="hint" id="hint">Drag letters to twist a layer. Drag the page to turn the cube. Pull the lever to spin.</p>
+  <ol class="stages" id="stages" aria-label="Where you are in the poem"><li aria-current="step">page</li><li>strand</li><li>cube</li><li>game</li><li>return</li></ol>
+</footer>
+<p class="still-note">Motion is turned down on this device, so the poem is shown as printed.</p>
+<p class="sr" id="say" aria-live="polite"></p>
+
+</main>
+<script>
+/* ---------- the square, the cube and the thread (no drawing in here) ---------- */
+const Model = (() => {
+  const POEM = ['SOLOS', 'O7O7O', 'LOGOS', 'O7O7O', 'SOSOS'];
+
+  // Six turns of the page, one per face. Each keeps the two L-corners of the cube
+  // (top-left-front and bottom-right-back) fixed or swaps them, so every face is the
+  // printed square carried round whole, letters and all.
+  const FACE_TURNS = [
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],      // front: the page itself
+    [0, -1, 0, 0, 0, 1, -1, 0, 0],    // top
+    [0, 0, -1, -1, 0, 0, 0, 1, 0],    // left
+    [0, 1, 0, 1, 0, 0, 0, 0, -1],     // back
+    [0, 0, 1, 0, -1, 0, 1, 0, 0],     // right
+    [-1, 0, 0, 0, 0, -1, 0, -1, 0],   // bottom
+  ];
+  const mv = (m, v) => [
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+    m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+    m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
+  ];
+  const key = p => p[0] + ',' + p[1] + ',' + p[2];
+
+  // pieces (98, the surface of a 5x5x5 cube) and the characters printed on them (150)
+  const cubies = [], stickers = [], at = new Map();
+  for (const m of FACE_TURNS) {
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const pos = mv(m, [c - 2, 2 - r, 2]), k = key(pos);
+        let ci = at.get(k);
+        if (ci === undefined) {
+          ci = cubies.length; at.set(k, ci);
+          cubies.push({ home: pos, pos: pos.slice(), ch: POEM[r][c], stickers: [] });
+        }
+        const n0 = mv(m, [0, 0, 1]), r0 = mv(m, [1, 0, 0]), t0 = mv(m, [0, 1, 0]);
+        cubies[ci].stickers.push(stickers.length);
+        stickers.push({ cubie: ci, ch: POEM[r][c], n0, r0, t0, n: n0.slice(), r: r0.slice(), t: t0.slice() });
+      }
+    }
+  }
+
+  // the thread: one strand through all 98 pieces
+  const thread = [];
+  const add = (p, n) => {
+    const ci = at.get(key(p)), nk = key(n);
+    thread.push({ cubie: ci, sticker: cubies[ci].stickers.find(s => key(stickers[s].n0) === nk) });
+  };
+  for (let j = 0; j < 25; j++) {                      // the page, back and forth
+    const r = (j / 5) | 0, c = j % 5;
+    add([(r % 2 ? 4 - c : c) - 2, 2 - r, 2], [0, 0, 1]);
+  }
+  for (let z = 1; z >= -1; z--) {                     // three laps round the walls
+    for (let x = 2; x >= -2; x--) add([x, -2, z], [0, -1, 0]);
+    for (let y = -1; y <= 2; y++) add([-2, y, z], [-1, 0, 0]);
+    for (let x = -1; x <= 2; x++) add([x, 2, z], [0, 1, 0]);
+    for (let y = 1; y >= -1; y--) add([2, y, z], [1, 0, 0]);
+  }
+  for (let j = 0; j < 25; j++) {                      // the far face, back and forth
+    const l = (j / 5) | 0, i = j % 5;
+    add([l % 2 ? i - 2 : 2 - i, l - 2, -2], [0, 0, -1]);
+  }
+
+  // quarter turns about x, y, z (anticlockwise seen from the positive end)
+  const QUARTER = [
+    v => [v[0], -v[2], v[1]],
+    v => [v[2], v[1], -v[0]],
+    v => [-v[1], v[0], v[2]],
+  ];
+  function turn(axis, layer, q) {
+    q = ((q % 4) + 4) % 4;
+    if (!q) return;
+    const f = QUARTER[axis];
+    for (const cb of cubies) {
+      if (cb.pos[axis] !== layer) continue;
+      for (let i = 0; i < q; i++) {
+        cb.pos = f(cb.pos);
+        for (const si of cb.stickers) { const s = stickers[si]; s.n = f(s.n); s.r = f(s.r); s.t = f(s.t); }
+      }
+    }
+  }
+  function reset() {
+    for (const cb of cubies) cb.pos = cb.home.slice();
+    for (const s of stickers) { s.n = s.n0.slice(); s.r = s.r0.slice(); s.t = s.t0.slice(); }
+  }
+
+  // A face reads the poem when exactly two of its four edge midpoints carry L
+  // and those two sit on neighbouring sides.
+  function reads() {
+    const where = new Map();
+    for (const cb of cubies) where.set(key(cb.pos), cb);
+    const out = [];
+    for (let a = 0; a < 3; a++) {
+      const u = (a + 1) % 3, v = (a + 2) % 3;
+      for (const sgn of [1, -1]) {
+        const ls = [];
+        for (const [du, dv] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) {
+          const p = [0, 0, 0]; p[a] = 2 * sgn; p[u] = du; p[v] = dv;
+          if (where.get(key(p)).ch === 'L') ls.push([du, dv]);
+        }
+        out.push(ls.length === 2 && (ls[0][0] + ls[1][0] !== 0 || ls[0][1] + ls[1][1] !== 0));
+      }
+    }
+    return out;
+  }
+  const allRead = () => reads().every(Boolean);
+
+  return { POEM, cubies, stickers, thread, turn, reset, reads, allRead };
+})();
+
+/* ---------- the page: drawing, the sequence, and the reader's hands ---------- */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  root.classList.add('js');
+  const $ = id => document.getElementById(id);
+  const sheet = $('sheet'), svg = $('poem'), title = $('title'), hit = $('hit'), lever = $('lever'), knob = $('knob'), arm = $('arm'),
+    foot = $('foot'), act = $('act'), say = $('say'), stageEls = Array.from($('stages').children);
+  const { cubies, stickers, thread } = Model;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ----- small maths ----- */
+  const HALF = Math.PI / 2;
+  const D = 17;          // eye distance from the cube's centre, in cells
+  const FRONT = 2.5;     // the page lies on this plane and is drawn at exactly its printed size
+  const FIT = 7.3;       // room given to the cube, in cells (its widest possible look is 7.64, which the margins absorb)
+  const clamp01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const inOut = u => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+  const out3 = u => 1 - Math.pow(1 - clamp01(u), 3);
+  const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const mm = (a, b) => {
+    const o = new Array(9);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
+    return o;
+  };
+  const mv = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+  const tp = m => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+  const unit = i => (i === 0 ? [1, 0, 0] : i === 1 ? [0, 1, 0] : [0, 0, 1]);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function rot(ax, an) {
+    const x = ax[0], y = ax[1], z = ax[2], c = Math.cos(an), s = Math.sin(an), C = 1 - c;
+    return [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C];
+  }
+  const rotX = a => rot([1, 0, 0], a), rotY = a => rot([0, 1, 0], a);
+  function tidy(m) {       // keep a much-multiplied turn a true turn
+    let x = [m[0], m[1], m[2]], y = [m[3], m[4], m[5]];
+    let l = Math.hypot(x[0], x[1], x[2]); x = x.map(v => v / l);
+    const d = x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
+    y = y.map((v, i) => v - d * x[i]); l = Math.hypot(y[0], y[1], y[2]); y = y.map(v => v / l);
+    const z = cross(x, y);
+    return [x[0], x[1], x[2], y[0], y[1], y[2], z[0], z[1], z[2]];
+  }
+  function between(a, b) { // the single turn that carries view a to view b
+    const r = mm(b, tp(a)), an = Math.acos(Math.max(-1, Math.min(1, (r[0] + r[4] + r[8] - 1) / 2)));
+    let ax = [r[7] - r[5], r[2] - r[6], r[3] - r[1]];
+    const l = Math.hypot(ax[0], ax[1], ax[2]);
+    if (l > 1e-4) return { ax: ax.map(v => v / l), an };
+    if (an < 1) return { ax: [0, 1, 0], an: 0 };
+    ax = [Math.sqrt(Math.max(0, (r[0] + 1) / 2)), Math.sqrt(Math.max(0, (r[4] + 1) / 2)), Math.sqrt(Math.max(0, (r[8] + 1) / 2))];
+    if (ax[0] >= ax[1] && ax[0] >= ax[2]) { if (r[1] + r[3] < 0) ax[1] = -ax[1]; if (r[2] + r[6] < 0) ax[2] = -ax[2]; }
+    else if (ax[1] >= ax[2]) { if (r[1] + r[3] < 0) ax[0] = -ax[0]; if (r[5] + r[7] < 0) ax[2] = -ax[2]; }
+    else { if (r[2] + r[6] < 0) ax[0] = -ax[0]; if (r[5] + r[7] < 0) ax[1] = -ax[1]; }
+    const n = Math.hypot(ax[0], ax[1], ax[2]) || 1;
+    return { ax: ax.map(v => v / n), an };
+  }
+
+  /* ----- the characters: 25 printed ones plus 125 more, all <text> in the poem's own svg ----- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const printed = Array.from(svg.querySelectorAll('text'));
+  const el = new Array(stickers.length), shownT = new Array(stickers.length).fill(''), shownO = new Array(stickers.length).fill('');
+  const threadOf = new Array(cubies.length);
+  thread.forEach((c, i) => { threadOf[c.cubie] = i; if (i < 25) el[c.sticker] = printed[i]; });
+  const primary = new Uint8Array(stickers.length);
+  thread.forEach(c => { primary[c.sticker] = 1; });
+  stickers.forEach((s, i) => {
+    if (el[i]) return;
+    const t = document.createElementNS(NS, 'text');
+    t.textContent = s.ch; t.setAttribute('y', '22.75'); t.setAttribute('visibility', 'hidden');
+    svg.appendChild(t); el[i] = t; shownT[i] = 'hidden';
+  });
+  // the walls: the twelve edges of the cube. Two of them stand on the page for the strand to fold between.
+  const EDGES = [];
+  for (const a of [-2.5, 2.5]) for (const b of [-2.5, 2.5]) {
+    EDGES.push({ p: [a, b, -2.5], q: [a, b, 2.5] });
+    EDGES.push({ p: [a, -2.5, b], q: [a, 2.5, b], wall: b > 0 ? (a > 0 ? 1 : 2) : 0 });     // 1: the right wall of the page, 2: the left
+    EDGES.push({ p: [-2.5, a, b], q: [2.5, a, b] });
+  }
+  for (const E of EDGES) {
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('class', 'wall'); l.setAttribute('opacity', '0');
+    svg.insertBefore(l, svg.firstChild);
+    E.el = l;
+  }
+  const home = stickers.map(s => { const h = cubies[s.cubie].home; return [h[0] + s.n0[0] / 2, h[1] + s.n0[1] / 2, h[2] + s.n0[2] / 2]; });
+
+  // sit each capital in the middle of its cell, whatever face the browser ends up with
+  const probe = document.createElement('canvas').getContext('2d');
+  function centreCaps() {
+    if (!probe) return;
+    probe.font = '400 200px ' + getComputedStyle(printed[0]).fontFamily;
+    const cap = probe.measureText('L').actualBoundingBoxAscent / 200;
+    if (!(cap > 0.45 && cap < 0.9)) return;
+    const y = (cap * 35).toFixed(2);
+    for (const t of el) t.setAttribute('y', y);
+  }
+
+  /* ----- the eye ----- */
+  const cam = { Q: I3, zoom: 1, ax: 0, ay: 0, wx: 0, wy: 0 };
+  const frame = { k: 1, ox: 0, oy: 0, wCells: 6.45, game: { zoom: 0.8, ax: 0, ay: 0 } };
+  const HOME = mm(rotX(30 * Math.PI / 180), rotY(38 * Math.PI / 180));
+  const HOMETURN = between(I3, HOME);
+  let ghost = 0.15;
+  function readTheme() { const g = parseFloat(getComputedStyle(root).getPropertyValue('--ghost')); if (g > 0 && g < 1) ghost = g; }
+
+  function measure() {
+    const r = svg.getBoundingClientRect(), sh = sheet.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    frame.k = r.width / 500; frame.ox = r.left + r.width / 2; frame.oy = r.top + r.height / 2;
+    const cell = 100 * frame.k, tb = title.getBoundingClientRect(), fb = foot.getBoundingClientRect();
+    frame.wCells = sh.width / cell;
+    const cx = sh.left + sh.width / 2, bottom = (fb.height ? fb.top : sh.bottom) - 8;
+    let top = sh.top + 14, diam = Math.min(sh.width - 28, bottom - top);
+    const reach = Math.hypot(tb.right - cx, tb.bottom - (top + bottom) / 2);
+    if (reach < diam / 2 + 8) { top = tb.bottom + 4; diam = Math.min(sh.width - 28, bottom - top); }      // keep clear of the title
+    const beside = sh.width - diam >= 150;
+    if (!beside) diam *= 0.95;
+    diam = Math.max(140, diam);
+    const zoom = Math.min(1, diam / (FIT * cell)), cy = (top + bottom) / 2 - 0.2 * cell * zoom;      // the resting view hangs a little low, so sit it a little high
+    frame.game = { zoom, ax: (cx - frame.ox) / frame.k, ay: (cy - frame.oy) / frame.k };
+    lever.classList.toggle('small', !beside);
+    if (beside) {
+      lever.style.left = Math.round(Math.min(sh.width - 62, sh.width / 2 + 0.92 * zoom * FIT * cell / 2 + 12)) + 'px';
+      lever.style.top = Math.round(cy - sh.top - 84) + 'px';
+    } else {
+      lever.style.left = Math.round(sh.width - 48) + 'px';
+      lever.style.top = Math.round(bottom - sh.top - 124) + 'px';
+    }
+  }
+
+  // Put character i at point P of the cube, with its own right and up directions.
+  // Each character is small, so one affine matrix per character stands in for true perspective.
+  function place(i, P, r, t, alpha) {
+    const e = el[i];
+    if (alpha <= 0.003) { if (shownT[i] !== 'hidden') { e.setAttribute('visibility', 'hidden'); shownT[i] = 'hidden'; } return; }
+    const Q = cam.Q;
+    const px = Q[0] * P[0] + Q[1] * P[1] + Q[2] * P[2], py = Q[3] * P[0] + Q[4] * P[1] + Q[5] * P[2], pz = Q[6] * P[0] + Q[7] * P[1] + Q[8] * P[2];
+    const rx = Q[0] * r[0] + Q[1] * r[1] + Q[2] * r[2], ry = Q[3] * r[0] + Q[4] * r[1] + Q[5] * r[2], rz = Q[6] * r[0] + Q[7] * r[1] + Q[8] * r[2];
+    const tx = Q[0] * t[0] + Q[1] * t[1] + Q[2] * t[2], ty = Q[3] * t[0] + Q[4] * t[1] + Q[5] * t[2], tz = Q[6] * t[0] + Q[7] * t[1] + Q[8] * t[2];
+    const dz = D - pz, pers = (D - FRONT) / dz, zs = cam.zoom * pers, kx = px / dz, ky = py / dz;
+    const a = zs * (rx + kx * rz), b = -zs * (ry + ky * rz), c = -zs * (tx + kx * tz), d = zs * (ty + ky * tz);
+    const x = cam.ax + cam.zoom * 100 * (px * pers - cam.wx), y = cam.ay - cam.zoom * 100 * (py * pers - cam.wy);
+    const facing = (a * d - b * c) / (zs * zs);     // above zero: we see its face; below: we see it from inside the cube
+    const edge = Math.abs(facing), o = (alpha * (facing > 0 ? 1 : ghost) * (edge >= 0.2 ? 1 : edge <= 0.04 ? 0 : (edge - 0.04) / 0.16)).toFixed(3);
+    if (o === '0.000') { if (shownT[i] !== 'hidden') { e.setAttribute('visibility', 'hidden'); shownT[i] = 'hidden'; } return; }
+    const m = 'matrix(' + a.toFixed(4) + ' ' + b.toFixed(4) + ' ' + c.toFixed(4) + ' ' + d.toFixed(4) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')';
+    if (shownT[i] === 'hidden') e.removeAttribute('visibility');
+    if (m !== shownT[i]) { e.setAttribute('transform', m); shownT[i] = m; }
+    if (o !== shownO[i]) { e.setAttribute('opacity', o); shownO[i] = o; }
+  }
+
+  function spot(P) {       // where a point of the cube falls on the stage
+    const Q = cam.Q, px = Q[0] * P[0] + Q[1] * P[1] + Q[2] * P[2], py = Q[3] * P[0] + Q[4] * P[1] + Q[5] * P[2], pz = Q[6] * P[0] + Q[7] * P[1] + Q[8] * P[2];
+    const pers = (D - FRONT) / (D - pz);
+    return [cam.ax + cam.zoom * 100 * (px * pers - cam.wx), cam.ay - cam.zoom * 100 * (py * pers - cam.wy)];
+  }
+
+  /* ----- the sequence, as one function of time: page, strand, square, cube ----- */
+  const A = 1500, B = 700, RUN = 520, REST = 170, HOLD = 760;       // milliseconds
+  const tC = A + B, tD = tC + 5 * (RUN + REST), tE = tD + HOLD;
+  const TURN0 = tE - 320, TURN = 2900;
+  const lay = new Float64Array(98), slide = new Array(98);
+  let tZ = 0;
+  {
+    const pos = i => cubies[thread[i].cubie].home;
+    let t = 150;
+    for (let i = 25; i < 98; i++) {
+      const a = pos(i - 1), b = pos(i), n = stickers[thread[i].sticker].n0;
+      let d = [home[thread[i].sticker][0] - home[thread[i - 1].sticker][0], home[thread[i].sticker][1] - home[thread[i - 1].sticker][1], home[thread[i].sticker][2] - home[thread[i - 1].sticker][2]];
+      const dn = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
+      d = [d[0] - dn * n[0], d[1] - dn * n[1], d[2] - dn * n[2]];
+      const l = Math.hypot(d[0], d[1], d[2]);
+      slide[i] = l > 0.2 ? d.map(v => v / l) : [0, 0, 0];
+      lay[i] = t; t += 52;
+      if (i < 97) { const c = pos(i + 1); if (c[0] - b[0] !== b[0] - a[0] || c[1] - b[1] !== b[1] - a[1] || c[2] - b[2] !== b[2] - a[2]) t += 82; }   // a wall: the strand turns
+    }
+    tZ = tE + t + 520;
+  }
+
+  const cellOf = j => { const r = (j / 5) | 0, c = j % 5; return [(r % 2 ? 4 - c : c) - 2, 2 - r]; };   // thread order on the page
+  const printedAt = j => [(j % 5) - 2, 2 - ((j / 5) | 0)];                                             // reading order on the page
+  function pathPos(p) {    // where a character p cells along the thread sits; below zero it is still out on the line
+    if (p <= 0) return [p - 2, 2];
+    if (p >= 24) return [2, -2];
+    const i = Math.floor(p), f = p - i, a = cellOf(i), b = cellOf(i + 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+  function flowAt(t) {     // how many characters have run in past the first wall: five at a time, a dead stop at each wall
+    if (t <= tC) return 0;
+    if (t >= tD) return 25;
+    const x = t - tC, i = Math.floor(x / (RUN + REST)), u = clamp01((x - i * (RUN + REST)) / RUN);
+    return 5 * (i + (u < 0.3 ? u * u / 0.6 : u - 0.15) / 0.85);
+  }
+  const lineCam = s => ({ zoom: Math.min(1, (frame.wCells - (frame.wCells > 9 ? 1.2 : 0.7)) / (30 - s)), wx: (s - 25) / 2, wy: 2 * (1 - s / 25) });
+  const RIGHT = [1, 0, 0], UP = [0, 1, 0];
+
+  function scene(t) {
+    const g = frame.game, uq = inOut((t - TURN0) / TURN);
+    let z = 1, wx = 0, wy = 0;
+    if (t < tC) { const L = lineCam(0), u = inOut(t / A); z = Math.pow(L.zoom, u); wx = L.wx * u; wy = L.wy * u; }
+    else if (t < tD) { const L = lineCam(25 * clamp01((t - tC) / (tD - tC - REST))); z = L.zoom; wx = L.wx; wy = L.wy; }
+    cam.Q = uq > 0 ? rot(HOMETURN.ax, HOMETURN.an * uq) : I3;
+    cam.zoom = z * lerp(1, g.zoom, uq); cam.ax = g.ax * uq; cam.ay = g.ay * uq; cam.wx = wx; cam.wy = wy;
+
+    // the walls: two on the page once the line has formed, darker when the strand strikes them;
+    // the further walls join them as the page turns, and all of them go once the cube is wound
+    const wallsIn = clamp01((t - A * 0.5) / (A * 0.5)), cageIn = clamp01((t - TURN0) / 700), away = clamp01((tZ - 80 - t) / 440);
+    for (const E of EDGES) {
+      let o = cageIn * 0.24, q = E.q;
+      if (E.wall) {
+        let glow = 0;
+        for (let i = E.wall - 1; i < 5; i += 2) glow = Math.max(glow, 1 - Math.abs(t - (tC + i * (RUN + REST) + RUN) - 50) / 170);
+        o = wallsIn * (0.24 + 0.6 * Math.max(0, glow));
+        if (E.wall === 2) q = [q[0], 1.5 + clamp01((t - tD) / 300), q[2]];      // the left wall stays open at the top while the strand runs in
+      }
+      o *= away;
+      if (o < 0.004) { if (E.on) { E.el.setAttribute('opacity', '0'); E.on = false; } continue; }
+      const a = spot(E.p), b = spot(q), l = E.el;
+      l.setAttribute('x1', a[0].toFixed(2)); l.setAttribute('y1', a[1].toFixed(2)); l.setAttribute('x2', b[0].toFixed(2)); l.setAttribute('y2', b[1].toFixed(2));
+      l.setAttribute('opacity', o.toFixed(3)); E.on = true;
+    }
+
+    // the 25 printed characters: rows end to end into one line, then in past the walls
+    const s = flowAt(t), ua = inOut(t / A);
+    for (let j = 0; j < 25; j++) {
+      let p;
+      if (t < tC) { const a = printedAt(j); p = [lerp(a[0], j - 27, ua), lerp(a[1], 2, ua)]; }
+      else p = pathPos(j - 25 + s);
+      place(thread[j].sticker, [p[0], p[1], FRONT], RIGHT, UP, 1);
+    }
+    // everything behind the page: the strand goes on, one piece at a time
+    const te = t - tE;
+    for (let i = 0; i < stickers.length; i++) {
+      const st = stickers[i], ti = threadOf[st.cubie];
+      if (ti < 25 && primary[i]) continue;
+      let al, P = home[i];
+      if (ti < 25) al = clamp01(te / 520);
+      else if (primary[i]) {
+        al = clamp01((te - lay[ti]) / 170);
+        if (al > 0 && al < 1) { const back = (1 - out3(al)) * 0.55, d = slide[ti]; P = [P[0] - d[0] * back, P[1] - d[1] * back, P[2] - d[2] * back]; }
+      } else al = clamp01((te - lay[ti] - 40) / 280);
+      place(i, P, st.r0, st.t0, al);
+    }
+  }
+
+  /* ----- the game: the cube as the reader has left it ----- */
+  const tw = new Float64Array(5);      // how far each of the five layers along twAxis is turned, mid-move
+  let twAxis = -1;
+  const swing = (ax, v, c, s) => (ax === 0 ? [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c] : ax === 1 ? [v[2] * s + v[0] * c, v[1], v[2] * c - v[0] * s] : [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]);
+  function drawGame() {
+    const ax = twAxis;
+    for (let i = 0; i < stickers.length; i++) {
+      const s = stickers[i], cb = cubies[s.cubie];
+      let P = [cb.pos[0] + s.n[0] / 2, cb.pos[1] + s.n[1] / 2, cb.pos[2] + s.n[2] / 2], r = s.r, t = s.t;
+      if (ax >= 0) {
+        const an = tw[cb.pos[ax] + 2];
+        if (an) { const c = Math.cos(an), sn = Math.sin(an); P = swing(ax, P, c, sn); r = swing(ax, r, c, sn); t = swing(ax, t, c, sn); }
+      }
+      place(i, P, r, t, 1);
+    }
+  }
+
+  /* ----- time ----- */
+  let mode = 'page';       // page | in | game | undo | out
+  let tau = 0, run = null, haste = 1, raf = 0, last = 0, dirty = false, busy = 0, wantUnwind = false, wasWon = false;
+  let vel = [0, 0], drag = null;
+  const tweens = [], hist = [];
+  function tween(dur, f, done) { tweens.push({ t: 0, dur, f, done }); wake(); }
+  function wake() { if (!raf) raf = requestAnimationFrame(tick); }
+  function tick(ts) {
+    raf = 0;
+    const dt = (last ? Math.min(50, ts - last) : 16) * haste;
+    last = ts;
+    let live = false;
+    for (let i = 0; i < tweens.length;) {
+      const w = tweens[i]; w.t += dt;
+      const u = w.dur > 0 ? Math.min(1, w.t / w.dur) : 1;
+      w.f(u);
+      if (u >= 1) { tweens.splice(i, 1); if (w.done) w.done(); } else i++;
+    }
+    if (tweens.length) live = true;
+    if (run) {
+      tau += run.dir * run.rate * dt;
+      const end = run.dir > 0 ? tZ : 0;
+      if (run.dir > 0 ? tau >= end : tau <= end) { tau = end; const done = run.done; run = null; scene(tau); done(); }
+      else { scene(tau); markStage(); }
+      live = true;
+    }
+    if (mode === 'game' || mode === 'undo') {
+      if (!drag && (Math.abs(vel[0]) + Math.abs(vel[1])) > 2e-5) {       // the cube keeps turning a little after a push
+        cam.Q = tidy(mm(rotX(vel[1] * dt), mm(rotY(vel[0] * dt), cam.Q)));
+        const f = Math.exp(-dt / 260); vel = [vel[0] * f, vel[1] * f]; live = true; dirty = true;
+      }
+      if (dirty || live) drawGame();
+      dirty = false;
+    }
+    if (live) wake(); else last = 0;
+  }
+
+  const LABEL = { page: 'Run the strand out', in: 'Skip ahead', game: 'Unwind to the page', undo: 'Skip ahead', out: 'Skip ahead' };
+  function markStage() {
+    const at = mode === 'page' ? 0 : mode === 'in' ? (tau < tE ? 1 : 2) : mode === 'game' ? 3 : 4;
+    stageEls.forEach((li, i) => { if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  }
+  function setMode(m) {
+    mode = m;
+    if (m !== 'out') haste = 1;          // a skip asked for while moves were being undone carries on through the unwinding
+    sheet.classList.toggle('game', m === 'game');
+    act.textContent = LABEL[m];
+    markStage();
+  }
+  const tell = s => { say.textContent = s; };
+
+  function begin() {
+    if (mode !== 'page' || still.matches) return;
+    measure();
+    setMode('in'); tau = 0;
+    run = { dir: 1, rate: 1, done: arrive };
+    tell('The poem runs out in one line, folds back at a wall every five characters, and winds into a cube.');
+    wake();
+  }
+  function arrive() {
+    Model.reset(); hist.length = 0; tw.fill(0); twAxis = -1; vel = [0, 0];
+    cam.Q = HOME; cam.zoom = frame.game.zoom; cam.ax = frame.game.ax; cam.ay = frame.game.ay; cam.wx = 0; cam.wy = 0;
+    setMode('game'); tau = tZ;
+    wasWon = true; title.classList.add('won');
+    tell('The cube is wound. All six faces read the poem. Drag letters to twist a layer, drag the page to turn the cube, or pull the lever.');
+    dirty = true; wake();
+  }
+  function backHome() {
+    Model.reset(); cam.Q = I3; cam.zoom = 1; cam.ax = cam.ay = cam.wx = cam.wy = 0;
+    setMode('page'); tau = 0; scene(0);
+    tell('The poem is flat on the page again.');
+  }
+
+  /* ----- moves, and the record of them that the return retraces ----- */
+  const norm = q => { q = ((q % 4) + 4) % 4; return q === 3 ? -1 : q; };
+  function commit(axis, qs) {
+    qs = qs.map(norm);
+    if (qs.some(Boolean)) {
+      for (let i = 0; i < 5; i++) if (qs[i]) Model.turn(axis, i - 2, qs[i]);
+      const top = hist[hist.length - 1];
+      if (top && top.a === axis) { top.q = top.q.map((v, i) => norm(v + qs[i])); if (!top.q.some(Boolean)) hist.pop(); }
+      else hist.push({ a: axis, q: qs });
+    }
+    const won = Model.allRead();
+    title.classList.toggle('won', won);
+    if (won && !wasWon) tell('All six faces read the poem.');
+    wasWon = won;
+    dirty = true; wake();
+    if (wantUnwind && !busy) { wantUnwind = false; unwind(); }
+  }
+
+  function pullLever() {   // five layers on one axis, each a random number of quarter turns, stopping one after another
+    if (mode !== 'game' || busy) return;
+    const axis = (Math.random() * 3) | 0, dir = Math.random() < 0.5 ? 1 : -1, qs = [], sweep = [];
+    for (let i = 0; i < 5; i++) { const q = (Math.random() * 4) | 0; qs.push(q * dir); sweep.push(dir * (q + (i < 3 ? 4 : 8)) * HALF); }
+    busy++; lever.setAttribute('aria-disabled', 'true'); twAxis = axis; tw.fill(0);
+    let left = 5;
+    for (let i = 0; i < 5; i++) {
+      tween(1050 + 250 * i, u => { tw[i] = sweep[i] * out3(u); dirty = true; }, () => {
+        if (--left) return;
+        tw.fill(0); twAxis = -1; busy--; lever.removeAttribute('aria-disabled');
+        commit(axis, qs);
+      });
+    }
+  }
+
+  function unwind() {      // every move undone, newest first; then the whole way in, played backwards
+    if (mode !== 'game') return;
+    setMode('undo'); title.classList.remove('won'); wasWon = false; vel = [0, 0]; drag = null;
+    tell('Everything unwinds, the last move first.');
+    const list = hist.splice(0).reverse(), n = list.length, per = n ? Math.max(42, Math.min(420, 3000 / n)) : 0;
+    let waiting = 2;
+    const ready = () => {
+      if (--waiting) return;
+      Model.reset(); cam.Q = HOME; tau = tZ; setMode('out');
+      run = { dir: -1, rate: 1.5, done: backHome };
+      wake();
+    };
+    const from = cam.Q, turn = between(from, HOME);
+    if (turn.an > 1e-3) tween(Math.max(520, Math.min(1100, n * per)), u => { cam.Q = mm(rot(turn.ax, turn.an * inOut(u)), from); dirty = true; }, ready);
+    else ready();
+    const next = () => {
+      const m = list.shift();
+      if (!m) { ready(); return; }
+      twAxis = m.a; tw.fill(0);
+      tween(per, u => { const e = inOut(u); for (let i = 0; i < 5; i++) tw[i] = -m.q[i] * HALF * e; dirty = true; }, () => {
+        tw.fill(0); twAxis = -1;
+        for (let i = 0; i < 5; i++) if (m.q[i]) Model.turn(m.a, i - 2, -m.q[i]);
+        next();
+      });
+    };
+    next();
+    wake();
+  }
+
+  act.addEventListener('click', () => {
+    if (mode === 'page') begin();
+    else if (mode === 'game') { if (busy) wantUnwind = true; else unwind(); }
+    else haste = 7;
+  });
+
+  /* ----- hands: drag the page to turn the cube, drag letters to twist a layer ----- */
+  const ORBIT = 0.0085;    // radians per pixel
+  const toStage = (cx, cy) => [(cx - frame.ox) / frame.k, (cy - frame.oy) / frame.k];
+  function pick(cx, cy) {  // which face of the cube is under this point, and where on it
+    const p = toStage(cx, cy), sx = (p[0] - cam.ax) / (100 * cam.zoom), sy = -(p[1] - cam.ay) / (100 * cam.zoom);
+    const Qt = tp(cam.Q), o = mv(Qt, [0, 0, D]), dir = mv(Qt, [sx / (D - FRONT), sy / (D - FRONT), -1]);
+    let t0 = -Infinity, t1 = Infinity, face = -1;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(dir[i]) < 1e-9) { if (Math.abs(o[i]) > 2.5) return null; continue; }
+      let a = (-2.5 - o[i]) / dir[i], b = (2.5 - o[i]) / dir[i];
+      if (a > b) { const s = a; a = b; b = s; }
+      if (a > t0) { t0 = a; face = i; }
+      if (b < t1) t1 = b;
+    }
+    if (face < 0 || t0 > t1 || t0 <= 0) return null;
+    return { face, H: [o[0] + dir[0] * t0, o[1] + dir[1] * t0, o[2] + dir[2] * t0] };
+  }
+  function jac(H, v) {     // how far, on screen, a point at H moves per cell travelled along v
+    const p = mv(cam.Q, H), w = mv(cam.Q, v), dz = D - p[2], zs = 100 * cam.zoom * (D - FRONT) / dz;
+    return [zs * (w[0] + p[0] * w[2] / dz), -zs * (w[1] + p[1] * w[2] / dz)];
+  }
+  function settle(axis, layer, from, v) {
+    const near = Math.round(from / HALF);
+    const q = Math.max(near - 1, Math.min(near + 1, Math.round((from + v * 120) / HALF))), to = q * HALF;
+    busy++;
+    tween(110 + 150 * Math.min(1, Math.abs(to - from) / HALF), u => { tw[layer + 2] = lerp(from, to, out3(u)); dirty = true; }, () => {
+      tw.fill(0); twAxis = -1; busy--;
+      const qs = [0, 0, 0, 0, 0]; qs[layer + 2] = q;
+      commit(axis, qs);
+    });
+  }
+  const fingers = new Set();
+  hit.addEventListener('pointerdown', e => {
+    if (mode !== 'game') return;
+    e.preventDefault();
+    try { hit.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
+    fingers.add(e.pointerId); vel = [0, 0];
+    if (fingers.size > 1) {            // a second finger always turns the cube
+      if (drag && drag.kind === 'twist') settle(drag.axis, drag.layer, drag.an, 0);
+      drag = { kind: 'turn', id: e.pointerId, x: e.clientX, y: e.clientY, t: 0 };
+      return;
+    }
+    const h = busy ? null : pick(e.clientX, e.clientY);
+    drag = { kind: h ? 'aim' : 'turn', id: e.pointerId, x: e.clientX, y: e.clientY, h, t: 0 };
+    hit.style.cursor = 'grabbing';
+  });
+  hit.addEventListener('pointermove', e => {
+    if (mode !== 'game') return;
+    if (!drag) { hit.style.cursor = pick(e.clientX, e.clientY) ? 'grab' : ''; return; }
+    if (e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
+    if (drag.kind === 'turn') {
+      const kx = dx * ORBIT, ky = dy * ORBIT, dt = drag.t ? Math.max(8, now - drag.t) : 16;
+      cam.Q = tidy(mm(rotX(ky), mm(rotY(kx), cam.Q)));
+      vel = [lerp(vel[0], kx / dt, 0.6), lerp(vel[1], ky / dt, 0.6)];
+      drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+      dirty = true; wake();
+      return;
+    }
+    if (drag.kind === 'aim') {
+      if (dx * dx + dy * dy < 49) return;
+      if (busy) { drag.kind = 'turn'; drag.x = e.clientX; drag.y = e.clientY; return; }
+      // which way is this row being pushed? along one edge of the face or the other
+      const h = drag.h, u1 = (h.face + 1) % 3, u2 = (h.face + 2) % 3, sdx = dx / frame.k, sdy = dy / frame.k;
+      const e1 = jac(h.H, unit(u1)), e2 = jac(h.H, unit(u2));
+      const s1 = Math.abs(sdx * e1[0] + sdy * e1[1]) / Math.hypot(e1[0], e1[1]), s2 = Math.abs(sdx * e2[0] + sdy * e2[1]) / Math.hypot(e2[0], e2[1]);
+      const along = s1 >= s2 ? u1 : u2, axis = s1 >= s2 ? u2 : u1, ev = s1 >= s2 ? e1 : e2;
+      const c = cross(unit(axis), h.H), den = c[along] * (ev[0] * ev[0] + ev[1] * ev[1]);
+      drag = { kind: 'twist', id: drag.id, x: e.clientX, y: e.clientY, axis, layer: Math.max(-2, Math.min(2, Math.round(h.H[axis]))), ex: ev[0] / den, ey: ev[1] / den, an: 0, v: 0, t: now };
+      twAxis = axis; tw.fill(0);
+      return;
+    }
+    const an = (dx * drag.ex + dy * drag.ey) / frame.k, dt = Math.max(8, now - drag.t);
+    drag.v = lerp(drag.v, (an - drag.an) / dt, 0.5); drag.an = an; drag.t = now;
+    tw[drag.layer + 2] = an; dirty = true; wake();
+  });
+  const lift = e => {
+    fingers.delete(e.pointerId);
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; hit.style.cursor = '';
+    if (d.kind === 'twist') settle(d.axis, d.layer, d.an, performance.now() - d.t > 90 ? 0 : d.v);
+    else if (d.kind === 'turn' && performance.now() - d.t > 90) vel = [0, 0];
+    wake();
+  };
+  hit.addEventListener('pointerup', lift);
+  hit.addEventListener('pointercancel', lift);
+  window.addEventListener('keydown', e => {       // arrow keys turn the cube
+    if (mode !== 'game' || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key, step = 0.3;
+    const ax = k === 'ArrowLeft' || k === 'ArrowRight' ? [0, 1, 0] : k === 'ArrowUp' || k === 'ArrowDown' ? [1, 0, 0] : null;
+    if (!ax) return;
+    e.preventDefault();
+    const an = (k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1) * step;
+    let done = 0;
+    tween(170, u => { const g = out3(u); cam.Q = tidy(mm(rot(ax, an * (g - done)), cam.Q)); done = g; dirty = true; });
+  });
+
+  /* ----- the lever ----- */
+  let pulling = null, fired = false, skipClick = false;
+  const setPull = p => { const y = (26 + 116 * p).toFixed(1); knob.setAttribute('cy', y); arm.setAttribute('y2', y); };
+  const springBack = from => tween(520, u => { const g = 1 - u, b = 1 - 2.7 * g * g * g + 1.7 * g * g; setPull(from * (1 - b)); }, () => setPull(0));
+  lever.addEventListener('pointerdown', e => {
+    if (mode !== 'game') return;
+    try { lever.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
+    pulling = { id: e.pointerId, y: e.clientY, p: 0, moved: false }; fired = false;
+  });
+  lever.addEventListener('pointermove', e => {
+    if (!pulling || e.pointerId !== pulling.id) return;
+    const p = clamp01((e.clientY - pulling.y) / (lever.offsetHeight * 0.62));
+    if (p > 0.05) pulling.moved = true;
+    pulling.p = p; setPull(p);
+    if (p > 0.88 && !fired) { fired = true; pullLever(); }
+  });
+  const letGo = e => {
+    if (!pulling || e.pointerId !== pulling.id) return;
+    const was = pulling; pulling = null;
+    if (!was.moved) return;              // a plain press: the click that follows pulls it
+    skipClick = true; setTimeout(() => { skipClick = false; }, 60);
+    springBack(was.p);
+  };
+  lever.addEventListener('pointerup', letGo);
+  lever.addEventListener('pointercancel', letGo);
+  lever.addEventListener('click', () => {
+    if (skipClick) { skipClick = false; return; }
+    if (mode !== 'game' || busy) return;
+    tween(170, u => setPull(u * u), () => { pullLever(); springBack(1); });
+  });
+
+  /* ----- keeping up with the window, the theme, the typeface, and a calm-motion setting ----- */
+  function relay() {
+    measure();
+    if (mode === 'game' || mode === 'undo') { cam.zoom = frame.game.zoom; cam.ax = frame.game.ax; cam.ay = frame.game.ay; dirty = true; wake(); }
+    else if (!run) scene(tau);
+  }
+  window.addEventListener('resize', relay);
+  if (window.ResizeObserver) new ResizeObserver(relay).observe(sheet);
+  const retheme = () => { readTheme(); shownO.fill(''); relay(); };
+  new MutationObserver(retheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  const watch = (mq, f) => { if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); };
+  watch(window.matchMedia('(prefers-color-scheme: dark)'), retheme);
+  if (document.fonts) {
+    document.fonts.addEventListener('loadingdone', () => { centreCaps(); relay(); });
+    if (document.fonts.ready) document.fonts.ready.then(() => { centreCaps(); relay(); });
+  }
+  function calm() {
+    root.classList.toggle('still', still.matches);
+    if (!still.matches) { relay(); return; }
+    run = null; tweens.length = 0; hist.length = 0; busy = 0; drag = null; vel = [0, 0]; tw.fill(0); twAxis = -1; wantUnwind = false;
+    title.classList.remove('won'); wasWon = false; setPull(0); lever.removeAttribute('aria-disabled');
+    backHome();
+  }
+  watch(still, calm);
+
+  /* ----- start, picking up a game in progress if the page was refreshed under the reader ----- */
+  function start(saved) {
+    readTheme(); centreCaps(); measure();
+    root.classList.toggle('still', still.matches);
+    scene(0); setMode('page');
+    if (saved && saved.game && Array.isArray(saved.hist) && !still.matches) {
+      arrive();
+      for (const m of saved.hist) if (m && m.a >= 0 && m.a < 3 && Array.isArray(m.q) && m.q.length === 5) commit(m.a, m.q.map(Number));
+      if (Array.isArray(saved.Q) && saved.Q.length === 9) cam.Q = tidy(saved.Q.map(Number));
+      tell('');
+    }
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ game: mode === 'game', hist: hist.map(m => ({ a: m.a, q: m.q.slice() })), Q: cam.Q.slice() }));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
